@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consulta Base de Datos - Plataforma de Consolas</title>
+    <link rel="stylesheet" href="./estilos.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+
+  <body>
+    <header>
+      <h1 id="main-title" class="title">Plataforma de Reserva de Consolas</h1>
+      <nav class="nav-menu">
+        <ul class="nav-list">
+          <li class="menu-item"><a href="Index.html">Inicio</a></li>
+          <li class="menu-item"><a href="Consolas.html">Consolas</a></li>
+          <li class="menu-item"><a href="Disponibilidad.html">Disponibilidad</a></li>
+          <li class="menu-item"><a href="Reservas.html">Reservas</a></li>
+          <li class="menu-item"><a href="consultabase.html">Consulta BD</a></li>
+          <li class="menu-item"><a href="Login.html">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="container my-4">
+      <section class="card p-3 mb-4">
+        <div class="controls row g-2 align-items-end">
+          <div class="field col-md-3">
+            <label for="selTabla">Tabla</label>
+            <select id="selTabla" class="form-select">
+              <option value="consolas">consolas</option>
+              <option value="usuarios">usuarios</option>
+              <option value="personas_lab">personas_lab</option>
+              <option value="estudiantes">estudiantes</option>
+            </select>
+          </div>
+
+          <div class="field col-md-4">
+            <label id="lblSearch" for="txtSearch">Buscar por consola</label>
+            <input id="txtSearch" class="form-control" type="text" placeholder="Ej: PlayStation" />
+          </div>
+
+          <div class="field col-md-2">
+            <label for="selOrder">Orden</label>
+            <select id="selOrder" class="form-select">
+              <option value="asc">ASC</option>
+              <option value="desc">DESC</option>
+            </select>
+          </div>
+
+          <div class="col-md-3 d-flex gap-2">
+            <button id="btnLoad" class="btn btn-primary w-100" type="button">Consultar</button>
+            <button id="btnClear" class="btn btn-secondary w-100" type="button">Limpiar</button>
+          </div>
+        </div>
+
+        <div id="status" class="status status-muted mt-3">Listo. Presiona “Consultar”.</div>
+      </section>
+
+      <section class="card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div id="lblResultados" class="fw-bold">Resultados</div>
+          <div id="count" class="badge text-bg-info">0 registros</div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="tblConsulta" class="table table-striped">
+            <thead id="theadConsulta"></thead>
+            <tbody id="tbodyConsulta"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Plataforma de Reserva de Consolas</p>
+      <p>Contacto: <a href="mailto:jofallasr@edu.uc.ac.cr">Admin</a></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module">
+      import { supabase } from "./supabase.js";
+
+      const selTabla = document.getElementById("selTabla");
+      const lblSearch = document.getElementById("lblSearch");
+      const txtSearch = document.getElementById("txtSearch");
+      const selOrder = document.getElementById("selOrder");
+      const btnLoad = document.getElementById("btnLoad");
+      const btnClear = document.getElementById("btnClear");
+
+      const statusEl = document.getElementById("status");
+      const lblResultados = document.getElementById("lblResultados");
+      const countEl = document.getElementById("count");
+      const theadConsulta = document.getElementById("theadConsulta");
+      const tbodyConsulta = document.getElementById("tbodyConsulta");
+
+      const CONFIG_TABLAS = {
+        consolas: {
+          titulo: "Resultados - Consolas",
+          searchField: "consola",
+          searchLabel: "Buscar por consola",
+          placeholder: "Ej: PlayStation",
+          orderField: "id",
+          columns: [
+            { key: "id", label: "ID" },
+            { key: "consola", label: "Consola" },
+            { key: "fabricante", label: "Fabricante" },
+            { key: "generacion", label: "Generación" },
+            { key: "soporte_video", label: "Video" },
+            { key: "estado_oficial", label: "Estado" }
+          ]
+        },
+        usuarios: {
+          titulo: "Resultados - Usuarios",
+          searchField: "username",
+          searchLabel: "Buscar por usuario",
+          placeholder: "Ej: joshua",
+          orderField: "id",
+          columns: [
+            { key: "id", label: "ID" },
+            { key: "username", label: "Usuario" },
+            { key: "email", label: "Correo" },
+            { key: "creado_en", label: "Creado en" }
+          ]
+        },
+        personas_lab: {
+          titulo: "Resultados - Personas Lab",
+          searchField: "nombre",
+          searchLabel: "Buscar por nombre",
+          placeholder: "Ej: Ana",
+          orderField: "nombre",
+          columns: [
+            { key: "id", label: "ID" },
+            { key: "nombre", label: "Nombre" },
+            { key: "edad", label: "Edad" },
+            { key: "ciudad", label: "Ciudad" }
+          ]
+        },
+        estudiantes: {
+          titulo: "Resultados - Estudiantes",
+          searchField: "nombre",
+          searchLabel: "Buscar por nombre",
+          placeholder: "Ej: Ana",
+          orderField: "nombre",
+          columns: [
+            { key: "id", label: "ID" },
+            { key: "nombre", label: "Nombre" },
+            { key: "apellido", label: "Apellido" },
+            { key: "correo", label: "Correo" },
+            { key: "carrera", label: "Carrera" }
+          ]
+        }
+      };
+
+      function getConfig() {
+        return CONFIG_TABLAS[selTabla.value] || CONFIG_TABLAS.consolas;
+      }
+
+      function setStatus(message, kind = "muted") {
+        statusEl.className = "status " + (kind === "error" ? "status-error" : "status-muted");
+        statusEl.textContent = message;
+      }
+
+      function setCount(n) {
+        countEl.textContent = `${n} registros`;
+      }
+
+      function renderHeader(config) {
+        lblSearch.textContent = config.searchLabel;
+        txtSearch.placeholder = config.placeholder;
+        lblResultados.textContent = config.titulo;
+
+        theadConsulta.innerHTML = "";
+        const tr = document.createElement("tr");
+
+        config.columns.forEach((col) => {
+          const th = document.createElement("th");
+          th.textContent = col.label;
+          tr.appendChild(th);
+        });
+
+        theadConsulta.appendChild(tr);
+      }
+
+      function clearTable() {
+        tbodyConsulta.innerHTML = "";
+        setCount(0);
+      }
+
+      function renderRows(rows, config) {
+        clearTable();
+
+        if (!rows || rows.length === 0) {
+          setStatus("Sin resultados.", "muted");
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          config.columns.forEach((col) => {
+            const td = document.createElement("td");
+            td.textContent = row[col.key] ?? "";
+            tr.appendChild(td);
+          });
+
+          frag.appendChild(tr);
+        });
+
+        tbodyConsulta.appendChild(frag);
+        setCount(rows.length);
+        setStatus("Consulta completada.", "muted");
+      }
+
+      async function consultarBase() {
+        const config = getConfig();
+        renderHeader(config);
+
+        try {
+          setStatus("Cargando...", "muted");
+
+          const search = (txtSearch.value || "").trim();
+          const ascending = selOrder.value === "asc";
+          const selectCols = config.columns.map((c) => c.key).join(",");
+
+          let query = supabase
+            .from(selTabla.value)
+            .select(selectCols)
+            .order(config.orderField, { ascending });
+
+          if (search.length > 0) {
+            query = query.ilike(config.searchField, `%${search}%`);
+          }
+
+          const { data, error } = await query;
+
+          if (error) {
+            setStatus(`Error: ${error.message}`, "error");
+            clearTable();
+            return;
+          }
+
+          renderRows(data, config);
+        } catch (err) {
+          setStatus("Error inesperado. Revisa consola.", "error");
+          console.error(err);
+          clearTable();
+        }
+      }
+
+      selTabla.addEventListener("change", () => {
+        txtSearch.value = "";
+        renderHeader(getConfig());
+        clearTable();
+        setStatus("Tabla cambiada. Presiona “Consultar”.", "muted");
+      });
+
+      btnLoad.addEventListener("click", consultarBase);
+
+      btnClear.addEventListener("click", () => {
+        txtSearch.value = "";
+        selOrder.value = "asc";
+        clearTable();
+        setStatus("Listo. Presiona “Consultar”.", "muted");
+      });
+
+      txtSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") consultarBase();
+      });
+
+      renderHeader(getConfig());
+    </script>
+  </body>
+</html>

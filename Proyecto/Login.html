@@ -1,16 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plataforma de Reserva deConsolas </title>
-  <link rel="stylesheet" href="estilos.css">
+  <title>Plataforma de Reserva de Consolas</title>
+  <link rel="stylesheet" href="./estilos.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 
 <body>
-  <!-- encabezado de cuerpo de la pagina-->
-    <header>
-      <h1 id="main-title" class="title">Plataforma de Reserva de Consolas</h1>
-    <!-- menu -->
+  <!-- Encabezado de cuerpo de la pagina -->
+  <header>
+    <h1 id="main-title" class="title">Plataforma de Reserva de Consolas</h1>
+    <!-- Menu -->
     <nav class="nav-menu">
       <ul class="nav-list">
         <li class="menu-item"><a href="Index.html">Inicio</a></li>
@@ -22,9 +25,9 @@
     </nav>
   </header>
 
-<main id="contenido">
+  <main id="contenido">
     <section>
-      <form action="#" method="post">
+      <form id="formLogin" action="#" method="post">
         <fieldset>
           <legend>Registro de Usuario</legend>
 
@@ -37,4 +40,94 @@
 
             <label for="password">Contraseña:</label>
             <input class="form-input" type="password" id="password" name="password" required>
+
+            <button type="submit" id="btnGuardarUsuario" class="submit-button">Guardar Usuario</button>
           </div>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Plataforma de Reserva de Consolas</p>
+    <p>Contacto: <a href="mailto:jofallasr@edu.uc.ac.cr">Admin</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+
+    const formLogin = document.getElementById("formLogin");
+    const txtUsername = document.getElementById("username");
+    const txtEmail = document.getElementById("email");
+    const txtPassword = document.getElementById("password");
+    const btnGuardarUsuario = document.getElementById("btnGuardarUsuario");
+
+    async function guardarUsuario(event) {
+      event.preventDefault();
+
+      const username = (txtUsername.value || "").trim();
+      const email = (txtEmail.value || "").trim();
+      const password = (txtPassword.value || "").trim();
+
+      if (!username || !email || !password) {
+        await Swal.fire({
+          title: "Datos incompletos",
+          text: "Completa el nombre de usuario, correo electrónico y contraseña.",
+          icon: "warning"
+        });
+        return;
+      }
+
+      btnGuardarUsuario.disabled = true;
+
+      try {
+        const { error } = await supabase
+          .from("usuarios")
+          .insert([
+            {
+              username,
+              email,
+              password
+            }
+          ]);
+
+        if (error) {
+          console.error("Error al guardar usuario:", error);
+          const mensajeError = error.code === "23505"
+            ? "Ese correo electrónico ya se encuentra registrado."
+            : error.message;
+
+          await Swal.fire({
+            title: "Error al guardar usuario",
+            text: mensajeError,
+            icon: "error"
+          });
+          return;
+        }
+
+        await Swal.fire({
+          title: "Usuario guardado",
+          text: "El registro se guardó correctamente en la tabla usuarios.",
+          icon: "success"
+        });
+
+        formLogin.reset();
+        txtUsername.focus();
+      } catch (err) {
+        console.error("Error inesperado:", err);
+        await Swal.fire({
+          title: "Error inesperado",
+          text: "Ocurrió un error al comunicarse con Supabase.",
+          icon: "error"
+        });
+      } finally {
+        btnGuardarUsuario.disabled = false;
+      }
+    }
+
+    formLogin.addEventListener("submit", guardarUsuario);
+  </script>
+</body>
+
+</html>
