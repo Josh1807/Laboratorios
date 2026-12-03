@@ -66,7 +66,7 @@
     const formReserva = document.getElementById("formReserva");
     const txtUsername = document.getElementById("username");
     const txtEmail = document.getElementById("email");
-    const txtPassword = document.getElementById("password");
+    const txtLugarEntrega = document.getElementById("lugar_entrega");
     const txtConsola = document.getElementById("consola");
     const txtStock = document.getElementById("disponibilidad");
     const btnGuardarReserva = document.getElementById("btnGuardarReserva");
@@ -76,11 +76,11 @@
 
       const username = (txtUsername.value || "").trim();
       const email = (txtEmail.value || "").trim();
-      const password = (txtPassword.value || "").trim();
+      const lugar_entrega = (txtLugarEntrega.value || "").trim();
       const consola = (txtConsola.value || "").trim();
       const stock = Number(txtStock.value);
 
-      if (!username || !email || !password || !consola || !Number.isFinite(stock) || stock < 1) {
+      if (!username || !email || !lugar_entrega || !consola || !Number.isFinite(stock) || stock < 1) {
         await Swal.fire({
           title: "Datos incompletos",
           text: "Completa todos los campos y asegúrate de ingresar un stock válido (mínimo 1).",
@@ -98,7 +98,7 @@
             {
               username,
               email,
-              password,
+              lugar_entrega,
               consola,
               stock
             }
