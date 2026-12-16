@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Plataforma de Reserva de Consolas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+
+<body>
+  <header class="navbar-green">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="Index.html" class="brand-logo-wrap">
+        <img src="Logo.jpg" alt="Logo Plataforma de Reserva de Consolas" class="brand-logo-img">
+        <span>Reserva<span class="brand-accent">Consolas</span></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="Index.html" class="btn-pill-header">← Inicio</a>
+
+        <a id="btnAdminHeader" href="Admin.html" class="btn-pill-header d-none" title="Panel Admin" aria-label="Panel Admin">
+          <span>Admin</span>
+        </a>
+
+        <a id="btnSesionHeader" href="Login.html" class="btn-pill-header" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
+
+        <button id="btnCerrarSesionHeader" type="button" class="btn-pill-header d-none" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span>Cerrar sesión</span>
+        </button>
+
+        <button id="btnCarritoHeader" type="button" class="btn-pill-header d-none position-relative" title="Mi carrito" aria-label="Mi carrito">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="contadorCarritoHeader" class="badge rounded-pill" style="background-color: var(--green-primary); color: #fff;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-green">
+    <div class="container">
+      <h1>Panel de Administrador</h1>
+      <p>Edita el nombre de la consola y la disponibilidad (stock) directamente desde aquí.</p>
+    </div>
+  </section>
+
+  <main class="container section-consolas">
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm" style="border: 1px solid var(--green-border);">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h2 class="h4 fw-bold mb-1" style="color: var(--green-dark);">Administrar Consolas y Disponibilidad</h2>
+          <p id="subtituloAdmin" class="small mb-0" style="color: var(--green-muted);">
+            Modifica el nombre o la cantidad disponible y guarda los cambios.
+          </p>
+        </div>
+      </div>
+
+      <div id="contenedorAdminConsolas" class="row g-4">
+        <div class="col-12 text-center py-4">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="mt-2 text-muted small mb-0">Cargando consolas...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-green">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+          <img src="Logo.jpg" alt="Logo" class="brand-logo-img">
+          <div>
+            <h6>Plataforma de Reserva de Consolas</h6>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6>Contacto</h6>
+          <p class="small mb-1" style="color: #b7e4cd;">Soporte y reservas:</p>
+          <a href="mailto:jofallasr@edu.uc.ac.cr">jofallasr@edu.uc.ac.cr</a>
+          <p class="small mt-3 mb-0" style="color: #8bc9aa;">&copy; 2026 Plataforma de Reserva de Consolas</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+    import {
+      mostrarNombreUsuarioEnBoton,
+      obtenerUsuarioSesion,
+      esAdminUsuario
+    } from "./sesion.js";
+
+    mostrarNombreUsuarioEnBoton("#btnSesionHeader", "#btnCerrarSesionHeader", "#btnCarritoHeader", "#btnAdminHeader");
+
+    const contenedorAdminConsolas = document.getElementById("contenedorAdminConsolas");
+    const subtituloAdmin = document.getElementById("subtituloAdmin");
+
+    const IMAGENES_REFERENCIA = {
+      "playstation 4": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-slim-image-block-01-en-24jul20?$1600px--t$",
+      "playstation 5": "https://m.media-amazon.com/images/I/616X8zng9wS._AC_SY300_SX300_QL70_FMwebp_.jpg",
+      "nintendo switch": "https://m.media-amazon.com/images/I/61zf9ciI0ML._SX522_.jpg",
+      "nintendo switch 2": "https://m.media-amazon.com/images/I/51FxYcpxJBL._SX522_.jpg",
+      "xbox series x": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=600&auto=format&fit=crop",
+      "xbox series s": "https://m.media-amazon.com/images/I/615zNvWew7L._AC_SY679_.jpg"
+    };
+
+    function obtenerImagenConsola(item) {
+      if (item.imagen_url && String(item.imagen_url).trim() !== "") {
+        return String(item.imagen_url).trim();
+      }
+      const nombre = String(item.consola ?? item.nombre ?? "").toLowerCase().trim();
+      for (const [clave, url] of Object.entries(IMAGENES_REFERENCIA)) {
+        if (nombre.includes(clave)) return url;
+      }
+      return "Logo.jpg";
+    }
+
+    async function guardarCambiosConsola(idConsola, nuevoNombre, nuevoStock, btnGuardar) {
+      const nombreLimpio = (nuevoNombre || "").trim();
+      const stockNumero = Number(nuevoStock);
+
+      if (!nombreLimpio || !Number.isInteger(stockNumero) || stockNumero < 0) {
+        await Swal.fire({
+          title: "Datos inválidos",
+          text: "Ingresa un nombre de consola válido y una disponibilidad de 0 o más unidades.",
+          icon: "warning",
+          confirmButtonColor: "#198754"
+        });
+        return;
+      }
+
+      btnGuardar.disabled = true;
+
+      try {
+        const { error } = await supabase
+          .from("consolas")
+          .update({
+            consola: nombreLimpio,
+            stock: stockNumero
+          })
+          .eq("id", idConsola);
+
+        if (error) {
+          console.error("Error al actualizar consola:", error);
+          await Swal.fire({
+            title: "Error al guardar",
+            text: error.message,
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
+          });
+          return;
+        }
+
+        await Swal.fire({
+          title: "Cambios guardados",
+          text: `Se actualizó "${nombreLimpio}" con ${stockNumero} unidad(es) disponibles.`,
+          icon: "success",
+          confirmButtonColor: "#198754"
+        });
+
+        await cargarConsolasAdmin();
+      } catch (err) {
+        console.error("Error inesperado al actualizar consola:", err);
+        await Swal.fire({
+          title: "Error inesperado",
+          text: "Ocurrió un error al comunicarse con Supabase.",
+          icon: "error",
+          confirmButtonColor: "#0f3d2e"
+        });
+      } finally {
+        btnGuardar.disabled = false;
+      }
+    }
+
+    function renderizarConsolasAdmin(lista) {
+      contenedorAdminConsolas.innerHTML = "";
+
+      if (!lista || lista.length === 0) {
+        const divVacio = document.createElement("div");
+        divVacio.className = "col-12";
+        const alerta = document.createElement("div");
+        alerta.className = "alert alert-success text-center mb-0";
+        alerta.textContent = "No hay consolas registradas en la base de datos.";
+        divVacio.appendChild(alerta);
+        contenedorAdminConsolas.appendChild(divVacio);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+
+      lista.forEach((item) => {
+        const nombreActual = item.consola ?? item.nombre ?? "Consola";
+        const stockActual = Number(item.stock ?? item.cantidad ?? 0);
+
+        const col = document.createElement("div");
+        col.className = "col-md-6 col-lg-4";
+
+        const card = document.createElement("article");
+        card.className = "console-card p-3";
+
+        const imgBox = document.createElement("div");
+        imgBox.className = "console-img-box rounded-3 mb-3";
+        imgBox.style.height = "160px";
+
+        const img = document.createElement("img");
+        img.src = obtenerImagenConsola(item);
+        img.alt = nombreActual;
+        imgBox.appendChild(img);
+
+        const estadoBadge = document.createElement("span");
+        estadoBadge.className = stockActual > 0
+          ? "badge rounded-pill badge-stock-green mb-3 d-inline-block"
+          : "badge rounded-pill bg-danger mb-3 d-inline-block";
+        estadoBadge.textContent = stockActual > 0
+          ? `Disponible: ${stockActual}`
+          : "Agotada (0 stock)";
+
+        const grpNombre = document.createElement("div");
+        grpNombre.className = "mb-3";
+
+        const lblNombre = document.createElement("label");
+        lblNombre.className = "form-label small fw-semibold";
+        lblNombre.style.color = "var(--green-dark)";
+        lblNombre.textContent = "Nombre de la consola:";
+
+        const inputNombre = document.createElement("input");
+        inputNombre.type = "text";
+        inputNombre.className = "form-control";
+        inputNombre.value = nombreActual;
+        inputNombre.style.borderColor = "var(--green-border)";
+        inputNombre.style.borderRadius = "10px";
+
+        grpNombre.appendChild(lblNombre);
+        grpNombre.appendChild(inputNombre);
+
+        const grpStock = document.createElement("div");
+        grpStock.className = "mb-3";
+
+        const lblStock = document.createElement("label");
+        lblStock.className = "form-label small fw-semibold";
+        lblStock.style.color = "var(--green-dark)";
+        lblStock.textContent = "Disponibilidad (Stock):";
+
+        const inputStock = document.createElement("input");
+        inputStock.type = "number";
+        inputStock.min = "0";
+        inputStock.className = "form-control";
+        inputStock.value = String(stockActual);
+        inputStock.style.borderColor = "var(--green-border)";
+        inputStock.style.borderRadius = "10px";
+
+        grpStock.appendChild(lblStock);
+        grpStock.appendChild(inputStock);
+
+        const btnGuardar = document.createElement("button");
+        btnGuardar.type = "button";
+        btnGuardar.className = "btn-green-action w-100 mt-auto";
+        btnGuardar.textContent = "Guardar cambios";
+        btnGuardar.addEventListener("click", () => {
+          guardarCambiosConsola(item.id, inputNombre.value, inputStock.value, btnGuardar);
+        });
+
+        card.appendChild(imgBox);
+        card.appendChild(estadoBadge);
+        card.appendChild(grpNombre);
+        card.appendChild(grpStock);
+        card.appendChild(btnGuardar);
+
+        col.appendChild(card);
+        frag.appendChild(col);
+      });
+
+      contenedorAdminConsolas.appendChild(frag);
+    }
+
+    async function cargarConsolasAdmin() {
+      const usuario = obtenerUsuarioSesion();
+
+      if (!usuario || !esAdminUsuario(usuario)) {
+        subtituloAdmin.textContent = "Acceso restringido a administradores.";
+        contenedorAdminConsolas.innerHTML = "";
+
+        const col = document.createElement("div");
+        col.className = "col-12 text-center py-4";
+
+        const p = document.createElement("p");
+        p.className = "text-muted mb-3";
+        p.textContent = "Debes iniciar sesión con una cuenta de administrador para editar el nombre y la disponibilidad de las consolas.";
+
+        const linkLogin = document.createElement("a");
+        linkLogin.href = "Login.html";
+        linkLogin.className = "btn-green-action";
+        linkLogin.style.width = "auto";
+        linkLogin.style.padding = "0.55rem 1.4rem";
+        linkLogin.textContent = "Ir a Iniciar Sesión";
+
+        col.appendChild(p);
+        col.appendChild(linkLogin);
+        contenedorAdminConsolas.appendChild(col);
+        return;
+      }
+
+      subtituloAdmin.textContent = `Sesión de administrador: ${usuario.username || usuario.email}`;
+
+      try {
+        const { data, error } = await supabase
+          .from("consolas")
+          .select("*")
+          .order("id", { ascending: true });
+
+        if (error) {
+          console.error("Error al cargar consolas en Admin:", error);
+          contenedorAdminConsolas.innerHTML = "";
+          const colErr = document.createElement("div");
+          colErr.className = "col-12";
+          const alertErr = document.createElement("div");
+          alertErr.className = "alert alert-danger mb-0";
+          alertErr.textContent = `No se pudieron cargar las consolas: ${error.message}`;
+          colErr.appendChild(alertErr);
+          contenedorAdminConsolas.appendChild(colErr);
+          return;
+        }
+
+        renderizarConsolasAdmin(data || []);
+      } catch (err) {
+        console.error("Error inesperado al cargar consolas en Admin:", err);
+      }
+    }
+
+    cargarConsolasAdmin();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Consola - Plataforma de Reserva de Consolas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+
+<body>
+  <!-- Cabecera con logo, volver al inicio, usuario, cerrar sesión y carrito -->
+  <header class="navbar-green">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="Index.html" class="brand-logo-wrap">
+        <img src="Logo.jpg" alt="Logo Plataforma de Reserva de Consolas" class="brand-logo-img">
+        <span>Reserva<span class="brand-accent">Consolas</span></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="Index.html" class="btn-pill-header">← Inicio</a>
+
+        <a id="btnSesionHeader" href="Login.html" class="btn-pill-header" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
+
+        <button id="btnCerrarSesionHeader" type="button" class="btn-pill-header d-none" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span>Cerrar sesión</span>
+        </button>
+
+        <button id="btnCarritoHeader" type="button" class="btn-pill-header d-none position-relative" title="Mi carrito" aria-label="Mi carrito">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="contadorCarritoHeader" class="badge rounded-pill" style="background-color: var(--green-primary); color: #fff;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Franja verde superior -->
+  <section class="hero-green">
+    <div class="container">
+      <h1 id="tituloHeroConsola">Detalle del Producto</h1>
+      <p id="subtituloHeroConsola">Consulta la descripción y especificaciones de esta consola.</p>
+    </div>
+  </section>
+
+  <!-- Detalle de la consola seleccionada -->
+  <main class="container section-consolas">
+    <div id="contenedorDetalle" class="bg-white p-4 p-md-5 rounded-4 shadow-sm" style="border: 1px solid var(--green-border);">
+      <div class="text-center py-4">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="mt-2 text-muted">Cargando información de la consola...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer verde bosque -->
+  <footer class="footer-green">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+          <img src="Logo.jpg" alt="Logo" class="brand-logo-img">
+          <div>
+            <h6>Plataforma de Reserva de Consolas</h6>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6>Contacto</h6>
+          <p class="small mb-1" style="color: #b7e4cd;">Soporte y reservas:</p>
+          <a href="mailto:jofallasr@edu.uc.ac.cr">jofallasr@edu.uc.ac.cr</a>
+          <p class="small mt-3 mb-0" style="color: #8bc9aa;">&copy; 2026 Plataforma de Reserva de Consolas</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+    import { mostrarNombreUsuarioEnBoton, obtenerUsuarioSesion } from "./sesion.js";
+
+    mostrarNombreUsuarioEnBoton("#btnSesionHeader", "#btnCerrarSesionHeader", "#btnCarritoHeader");
+
+    const contenedorDetalle = document.getElementById("contenedorDetalle");
+    const tituloHeroConsola = document.getElementById("tituloHeroConsola");
+    const subtituloHeroConsola = document.getElementById("subtituloHeroConsola");
+
+    const IMAGENES_REFERENCIA = {
+      "playstation 4": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-slim-image-block-01-en-24jul20?$1600px--t$",
+      "playstation 5": "https://m.media-amazon.com/images/I/616X8zng9wS._AC_SY300_SX300_QL70_FMwebp_.jpg",
+      "nintendo switch": "https://m.media-amazon.com/images/I/61zf9ciI0ML._SX522_.jpg",
+      "nintendo switch 2": "https://m.media-amazon.com/images/I/51FxYcpxJBL._SX522_.jpg",
+      "xbox series x": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=600&auto=format&fit=crop",
+      "xbox series s": "https://m.media-amazon.com/images/I/615zNvWew7L._AC_SY679_.jpg"
+    };
+
+    function obtenerImagenConsola(item) {
+      if (item.imagen_url && String(item.imagen_url).trim() !== "") {
+        return String(item.imagen_url).trim();
+      }
+      const nombre = String(item.consola ?? item.nombre ?? "").toLowerCase().trim();
+      for (const [clave, url] of Object.entries(IMAGENES_REFERENCIA)) {
+        if (nombre.includes(clave)) return url;
+      }
+      return "Logo.jpg";
+    }
+
+    function crearFilaSpec(etiqueta, valor) {
+      const li = document.createElement("li");
+      li.className = "mb-2";
+      const strong = document.createElement("strong");
+      strong.style.color = "var(--green-dark)";
+      strong.textContent = `${etiqueta}: `;
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(String(valor)));
+      return li;
+    }
+
+    async function manejarOrdenar(nombreConsola) {
+      const usuario = obtenerUsuarioSesion();
+
+      if (!usuario) {
+        const resultado = await Swal.fire({
+          title: "Debes iniciar sesión",
+          text: `Tienes que iniciar sesión para hacer el pedido de ${nombreConsola}.`,
+          icon: "info",
+          showCancelButton: true,
+          confirmButtonText: "Ir a iniciar sesión",
+          cancelButtonText: "Cerrar",
+          confirmButtonColor: "#198754",
+          cancelButtonColor: "#6c757d"
+        });
+
+        if (resultado.isConfirmed) {
+          window.location.href = `Login.html?volver=detalle&consola=${encodeURIComponent(nombreConsola)}`;
+        }
+        return;
+      }
+
+      window.location.href = `Reservas.html?consola=${encodeURIComponent(nombreConsola)}`;
+    }
+
+    function renderizarDetalle(item, nombreFallback) {
+      const nombreConsola = item?.consola ?? item?.nombre ?? nombreFallback ?? "Consola";
+      document.title = `${nombreConsola} - Plataforma de Reserva de Consolas`;
+      tituloHeroConsola.textContent = nombreConsola;
+      subtituloHeroConsola.textContent = "Descripción y especificaciones del producto";
+
+      contenedorDetalle.innerHTML = "";
+
+      const fila = document.createElement("div");
+      fila.className = "row g-4 align-items-center";
+
+      const colImg = document.createElement("div");
+      colImg.className = "col-md-5";
+
+      const imgBox = document.createElement("div");
+      imgBox.className = "console-img-box rounded-4";
+      imgBox.style.height = "280px";
+
+      const img = document.createElement("img");
+      img.src = obtenerImagenConsola(item || { consola: nombreConsola });
+      img.alt = nombreConsola;
+      imgBox.appendChild(img);
+      colImg.appendChild(imgBox);
+
+      const colInfo = document.createElement("div");
+      colInfo.className = "col-md-7";
+
+      const titulo = document.createElement("h2");
+      titulo.className = "h3 fw-bold mb-2";
+      titulo.style.color = "var(--green-dark)";
+      titulo.textContent = nombreConsola;
+
+      const descripcion = document.createElement("p");
+      descripcion.className = "mb-3";
+      descripcion.style.color = "var(--green-muted)";
+      descripcion.textContent = item?.descripcion
+        ? String(item.descripcion)
+        : `Consola ${nombreConsola} disponible para consulta y reserva en nuestra plataforma.`;
+
+      const listaSpecs = document.createElement("ul");
+      listaSpecs.className = "list-unstyled small mb-4";
+      listaSpecs.style.color = "var(--green-muted)";
+
+      if (item?.fabricante) listaSpecs.appendChild(crearFilaSpec("Fabricante", item.fabricante));
+      if (item?.generacion) listaSpecs.appendChild(crearFilaSpec("Generación", item.generacion));
+      if (item?.soporte_video) listaSpecs.appendChild(crearFilaSpec("Soporte de Video", item.soporte_video));
+      if (item?.almacenamiento) listaSpecs.appendChild(crearFilaSpec("Almacenamiento", item.almacenamiento));
+      if (item?.memoria) listaSpecs.appendChild(crearFilaSpec("Memoria", item.memoria));
+      if (item?.estado_oficial) listaSpecs.appendChild(crearFilaSpec("Estado Oficial", item.estado_oficial));
+
+      const stockValor = item?.stock ?? item?.cantidad;
+      if (stockValor !== null && stockValor !== undefined) {
+        listaSpecs.appendChild(crearFilaSpec("Stock disponible", stockValor));
+      }
+
+      const btnOrdenar = document.createElement("button");
+      btnOrdenar.type = "button";
+      btnOrdenar.id = "btnOrdenarConsola";
+      btnOrdenar.className = "btn-green-action px-4 py-2";
+      btnOrdenar.style.width = "auto";
+      btnOrdenar.textContent = "Ordenar";
+      btnOrdenar.addEventListener("click", () => manejarOrdenar(nombreConsola));
+
+      colInfo.appendChild(titulo);
+      colInfo.appendChild(descripcion);
+      colInfo.appendChild(listaSpecs);
+      colInfo.appendChild(btnOrdenar);
+
+      fila.appendChild(colImg);
+      fila.appendChild(colInfo);
+      contenedorDetalle.appendChild(fila);
+    }
+
+    async function cargarDetalleConsola() {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get("id");
+      const consolaParam = params.get("consola");
+
+      if (!idParam && !consolaParam) {
+        renderizarDetalle(null, "Consola");
+        return;
+      }
+
+      try {
+        let query = supabase.from("consolas").select("*");
+        if (idParam) {
+          query = query.eq("id", idParam);
+        } else {
+          query = query.ilike("consola", consolaParam);
+        }
+
+        const { data, error } = await query.limit(1);
+
+        if (error) {
+          console.error("Error al consultar detalle de consola:", error);
+          renderizarDetalle(null, consolaParam || "Consola");
+          return;
+        }
+
+        const registro = Array.isArray(data) && data.length > 0 ? data[0] : null;
+        renderizarDetalle(registro, consolaParam || "Consola");
+      } catch (err) {
+        console.error("Error inesperado al cargar detalle:", err);
+        renderizarDetalle(null, consolaParam || "Consola");
+      }
+    }
+
+    cargarDetalleConsola();
+  </script>
+</body>
+
+</html>

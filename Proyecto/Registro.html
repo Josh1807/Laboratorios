@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Cuenta - Plataforma de Reserva de Consolas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+
+<body>
+  <!-- Cabecera con logo y acceso a Inicio en tonos verdes -->
+  <header class="navbar-green">
+    <div class="container d-flex align-items-center justify-content-between gap-2">
+      <a href="Index.html" class="brand-logo-wrap">
+        <img src="Logo.jpg" alt="Logo Plataforma de Reserva de Consolas" class="brand-logo-img">
+        <span>Reserva<span class="brand-accent">Consolas</span></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="Index.html" class="btn-pill-header" title="Volver al inicio" aria-label="Volver al inicio">
+          <span>← Inicio</span>
+        </a>
+        <a id="btnVolverLoginHeader" href="Login.html" class="btn-pill-header" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <span>Iniciar sesión</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Franja superior verde suave -->
+  <section class="hero-green">
+    <div class="container">
+      <h1>Crear Cuenta</h1>
+      <p>Registra tu usuario para iniciar sesión y reservar tus consolas favoritas.</p>
+    </div>
+  </section>
+
+  <!-- Tarjeta central con el formulario de registro conectado a Supabase -->
+  <main class="container section-consolas">
+    <div class="mx-auto bg-white p-4 p-md-5 rounded-4 shadow-sm" style="max-width: 480px; border: 1px solid var(--green-border);">
+      <div class="text-center mb-4">
+        <span class="badge rounded-pill badge-stock-green px-3 py-2 mb-2">
+          Nueva Cuenta
+        </span>
+        <h2 class="h4 fw-bold mb-1" style="color: var(--green-dark);">Registro de Usuario</h2>
+        <p class="small mb-0" style="color: var(--green-muted);">Completa tus datos para guardar tu cuenta</p>
+      </div>
+
+      <form id="formRegistro" action="#" method="post">
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold" style="color: var(--green-dark);">Nombre de Usuario:</label>
+          <input class="form-control" type="text" id="username" name="username" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold" style="color: var(--green-dark);">Correo Electrónico:</label>
+          <input class="form-control" type="email" id="email" name="email" placeholder="correo@ejemplo.com" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label fw-semibold" style="color: var(--green-dark);">Contraseña:</label>
+          <input class="form-control" type="password" id="password" name="password" placeholder="••••••••" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+        </div>
+
+        <button type="submit" id="btnCrearCuenta" class="btn-green-action w-100">Crear Cuenta</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer verde bosque -->
+  <footer class="footer-green">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+          <img src="Logo.jpg" alt="Logo" class="brand-logo-img">
+          <div>
+            <h6>Plataforma de Reserva de Consolas</h6>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6>Contacto</h6>
+          <p class="small mb-1" style="color: #b7e4cd;">Soporte y reservas:</p>
+          <a href="mailto:jofallasr@edu.uc.ac.cr">jofallasr@edu.uc.ac.cr</a>
+          <p class="small mt-3 mb-0" style="color: #8bc9aa;">&copy; 2026 Plataforma de Reserva de Consolas</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const volverA = params.get("volver");
+    const consolaParam = params.get("consola");
+
+    function construirUrlLogin() {
+      const loginParams = new URLSearchParams();
+      if (volverA) loginParams.set("volver", volverA);
+      if (consolaParam) loginParams.set("consola", consolaParam);
+      const queryStr = loginParams.toString();
+      return queryStr ? `Login.html?${queryStr}` : "Login.html";
+    }
+
+    const btnVolverLoginHeader = document.getElementById("btnVolverLoginHeader");
+    if (btnVolverLoginHeader) {
+      btnVolverLoginHeader.href = construirUrlLogin();
+    }
+
+    const formRegistro = document.getElementById("formRegistro");
+    const txtUsername = document.getElementById("username");
+    const txtEmail = document.getElementById("email");
+    const txtPassword = document.getElementById("password");
+    const btnCrearCuenta = document.getElementById("btnCrearCuenta");
+
+    async function crearCuenta(event) {
+      event.preventDefault();
+
+      const username = (txtUsername.value || "").trim();
+      const email = (txtEmail.value || "").trim().toLowerCase();
+      const password = (txtPassword.value || "").trim();
+
+      if (!username || !email || !password) {
+        await Swal.fire({
+          title: "Datos incompletos",
+          text: "Completa el nombre de usuario, correo electrónico y contraseña.",
+          icon: "warning",
+          confirmButtonColor: "#198754"
+        });
+        return;
+      }
+
+      btnCrearCuenta.disabled = true;
+
+      try {
+        const { error } = await supabase
+          .from("usuarios")
+          .insert([
+            {
+              username,
+              email,
+              password
+            }
+          ]);
+
+        if (error) {
+          console.error("Error al crear cuenta:", error);
+          const mensajeError = error.code === "23505"
+            ? "Ese correo electrónico ya se encuentra registrado."
+            : error.message;
+
+          await Swal.fire({
+            title: "Error al crear cuenta",
+            text: mensajeError,
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
+          });
+          return;
+        }
+
+        await Swal.fire({
+          title: "¡Cuenta creada!",
+          text: "Tu usuario se registró correctamente. Ahora inicia sesión.",
+          icon: "success",
+          confirmButtonColor: "#198754"
+        });
+
+        window.location.href = construirUrlLogin();
+      } catch (err) {
+        console.error("Error inesperado al crear cuenta:", err);
+        await Swal.fire({
+          title: "Error inesperado",
+          text: "Ocurrió un error al comunicarse con Supabase.",
+          icon: "error",
+          confirmButtonColor: "#0f3d2e"
+        });
+      } finally {
+        btnCrearCuenta.disabled = false;
+      }
+    }
+
+    formRegistro.addEventListener("submit", crearCuenta);
+  </script>
+</body>
+
+</html>

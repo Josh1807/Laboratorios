@@ -1,301 +1,415 @@
-/*ESTILOS BASE Y GENERALES (Tus Ejemplos) */
+:root {
+  /* Paleta verde principal (Inicio / Plataforma) */
+  --green-dark: #0f3d2e;
+  --green-primary: #198754;
+  --green-bright: #20a86b;
+  --green-hover: #146c43;
+  --green-soft-bg: #e8f6ef;
+  --green-tint: #f2fbf6;
+  --green-border: #c6e8d6;
+  --green-muted: #436b59;
 
-/* Encabezado y Pie de página */
-footer, header {
-  background-color: #f1f1f1;
-  text-align: center;
-  padding: 20px;
-  color: #333;
+  /* Paleta secundaria (Login / Portal) */
+  --navy-dark: #0f294a;
+  --sky-bg: #eaf4fc;
+  --orange-accent: #f47b20;
+  --orange-hover: #d96612;
+  --text-muted: #5a6a85;
 }
 
-/* Títulos */
-.title {
-  text-align: center;
-  color: #333;
-  font-family: 'Arial', sans-serif;
-  margin: 0;
-}
-
-#main-title {
-  font-size: 2.5em;
-  margin-top: 1em;
-  margin-bottom: 0.2em;
-}
-
-/* Menú de Navegación */
-.nav-menu {
-  padding-top: 20px;
-}
-
-.nav-list {
-  list-style-type: none;
-  padding: 0; /* Elimina el padding predeterminado de la lista */
-  display: flex; /* Para alinear horizontalmente los elementos del menú */
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.menu-item {
-  margin: 0 5px;
-  background-color: #2563eb;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 5px;
-}
-
-.menu-item a {
-  color: white;
-  text-decoration: none;
-}
-
-/* Formularios*/
-.form-group {
-  padding-bottom: 10px;
-}
-
-.form-group label {
-  display: block;
-  margin-left: 5px;
-  font-weight: bold;
-}
-
-.form-input {
-  width: 100%;
-  padding: 10px 0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.submit-button {
-  padding: 10px 50px;
-  border-radius: 15px;
-  transition: background-color 0.3s ease;
-}
-
-.submit-button:hover {
-  background-color: #2563eb; /* Un azul más oscuro al pasar el mouse */
-}
-
-/*SECCIÓN DE FOTOS DE LAS CONSOLAS*/
-
-#video-section {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-  width: 100%;
-}
-
-#video-section iframe {
-  max-width: 100%;
-  width: 600px;
-  height: 315px;
-  border-radius: 10px;
-  border: 5px solid #929292;
-}
-
-/*ADAPTACIONES PARA LAS TABLAS Y CONTENEDORES*/
-
-/* Estilos complementarios para las tablas estáticas requeridas */
-.table {
-  margin-bottom: 0;
-}
-
-.table th {
-  background-color: #2563eb;
-  color: white;
-}
-
-/* Ajuste responsivo de la clase pintar / tarjetas */
-.pintar {
-  padding: 15px;
-  background-color: #ffffff;
-  border-radius: 8px;
-}
-
-.menu-item {
-  background-color: #2563eb;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 5px;
-  transition: background-color 0.3s ease;
-}
-/*ESTILOS PARA EL ENCABEZADO Y MENÚ DE NAVEGACIÓN*/
-
-header {
-  background-color: #f8f9fa;
-  padding: 20px 15px;
-  text-align: center;
-  border-bottom: 2px solid #e9ecef;
-}
-
-#main-title {
-  color: #252741;
-  font-size: 2em;
-  margin-bottom: 15px;
-  font-weight: bold;
-}
-
-/* Contenedor Principal del Menú */
-.nav-menu {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 10px;
-}
-
-/* Lista de Elementos (Ul) */
-.nav-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px; /* Espaciado entre botones */
-}
-
-/* Cada Item del Menú (Li) */
-.menu-item {
-  background-color: #75c862; /* Azul corporativo */
-  border-radius: 6px;
-  transition: transform 0.2s ease, background-color 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Enlaces (A) */
-.menu-item a {
-  display: block;
-  color: #ffffff;
-  text-decoration: none;
-  padding: 10px 22px;
-  font-weight: 600;
-  font-size: 0.95em;
-  letter-spacing: 0.5px;
-}
-
-/* Efecto Hover (Al pasar el ratón) */
-.menu-item:hover {
-  background-color: #1d4ed8; /* Azul más oscuro */
-  transform: translateY(-2px); /* Eleva ligeramente el botón */
-}
-
-/* Estado Activo / Clic */
-.menu-item:active {
-  transform: translateY(0);
-}
-
-/* ESTILOS PARA EL FORMULARIO DE REGISTRO */
-
-#contenido {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px 20px;
-  background-color: #f8f9fa;
-  min-height: 70vh;
-}
-
-#contenido section {
-  width: 100%;
-  max-width: 500px;
-}
-
-#contenido form {
-  background-color: #ffffff;
-  padding: 30px;
-  border-radius: 10px;
-}
-
-#contenido fieldset {
-  border: 1px solid #ced4da;
-  border-radius: 8px;
-  padding: 20px;
-  margin: 0;
-}
-
-#contenido legend {
-  font-size: 1.3em;
-  font-weight: bold;
-  color: #2b2d42;
-  padding: 0 10px;
-  font-family: 'Arial', sans-serif;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  margin-left: 2px;
-  font-weight: 600;
-  color: #333333;
-  font-size: 0.95em;
-}
-
-.form-input {
-  width: 100%;
-  padding: 12px 15px;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
-  font-size: 1em;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
-  margin-bottom: 15px;
-}
-
-/* Efecto al hacer clic en los inputs */
-.form-input:focus {
-  border-color: #2ae033;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-/* Estilo para el botón de enviar (por si lo agregas luego dentro del formulario) */
-.submit-button {
-  background-color: #2563eb;
-  color: white;
-  border: none;
-  padding: 12px 25px;
-  border-radius: 6px;
-  font-size: 1em;
-  font-weight: bold;
-  cursor: pointer;
-  width: 100%;
-  transition: background-color 0.3s ease;
-}
-
-.submit-button:hover {
-  background-color: #1d4ed8;
-}
-
-/*ESTILOS PARA EL LOGO*/
-
+/* Base general */
 body {
-  background-color: #f8f9fa;
-  font-family: 'Arial', sans-serif;
-  margin: 0;
+  background-color: #ffffff;
+  color: var(--green-dark);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-/* Estilo principal de la imagen del logotipo centrada */
-img {
-  display: block;             /* Convierte la imagen en bloque para permitir centrado */
-  margin: 20px auto;          /* Centra la imagen horizontalmente con espacio arriba/abajo */
-  max-width: 250px;           /* Controla que no sea demasiado grande */
-  width: 100%;                /* Se adapta de forma responsiva */
-  height: auto;               /* Mantiene la proporción original de la imagen */
-  border-radius: 12px;        /* Bordes ligeramente redondeados y modernos */
-  padding: 10px;              /* Espacio interno estilo tarjeta */
-  background-color: #ffffff;  /* Fondo blanco sutil alrededor del logo */
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Sombra elegante */
-  border: 1px solid #e9ecef;  /* Borde sutil */
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+/* ===========================
+   TEMA VERDE (Index / Catálogo)
+   =========================== */
+.navbar-green {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--green-border);
+  padding: 0.85rem 0;
 }
 
-/* Efecto hover opcional: se eleva un poco al pasar el mouse */
-img:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--green-primary);
+}
+
+.brand-accent {
+  color: var(--green-primary);
+}
+
+.nav-green-link {
+  color: var(--green-dark);
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 50px;
+  transition: all 0.2s ease;
+}
+
+.nav-green-link:hover,
+.nav-green-link.active {
+  background-color: var(--green-soft-bg);
+  color: var(--green-primary);
+  font-weight: 700;
+}
+
+.hero-green {
+  background: linear-gradient(180deg, var(--green-soft-bg) 0%, var(--green-tint) 100%);
+  padding: 3rem 1rem 3.5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--green-border);
+}
+
+.hero-green h1 {
+  font-weight: 800;
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  color: var(--green-dark);
+  margin-bottom: 0.6rem;
+}
+
+.hero-green p {
+  color: var(--green-muted);
+  max-width: 600px;
+  margin: 0 auto 1.75rem;
+  font-size: 1.05rem;
+}
+
+.search-pill-green {
+  max-width: 660px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 2px solid var(--green-primary);
+  border-radius: 50px;
+  padding: 0.35rem 0.35rem 0.35rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 10px 25px rgba(25, 135, 84, 0.1);
+}
+
+.search-pill-green input {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  flex: 1;
+  color: var(--green-dark);
+  background: transparent;
+}
+
+.btn-green-pill {
+  background-color: var(--green-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 0.6rem 1.4rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-green-pill:hover {
+  background-color: var(--green-hover);
+  color: #ffffff;
+}
+
+.section-consolas {
+  padding: 3rem 0 4rem;
+  flex: 1;
+}
+
+.console-card {
+  background: #ffffff;
+  border: 1px solid var(--green-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(15, 61, 46, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.console-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(25, 135, 84, 0.14);
+}
+
+.console-img-box {
+  background-color: var(--green-tint);
+  padding: 1.25rem;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--green-border);
+}
+
+.console-img-box img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.badge-stock-green {
+  background-color: var(--green-soft-bg);
+  color: var(--green-hover);
+  font-weight: 700;
+  border: 1px solid var(--green-border);
+}
+
+.btn-green-action {
+  background-color: var(--green-primary);
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  text-decoration: none;
+  text-align: center;
+  display: block;
+  transition: background-color 0.2s ease;
+}
+
+.btn-green-action:hover {
+  background-color: var(--green-hover);
+  color: #ffffff;
+}
+
+.footer-green {
+  background-color: var(--green-dark);
+  color: #d8f3e5;
+  padding: 2.5rem 1rem;
+  margin-top: auto;
+}
+
+.footer-green h6 {
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.footer-green a {
+  color: #a7e0c2;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.footer-green a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* ===========================
+   TEMA LOGIN / PORTAL (Opcional)
+   =========================== */
+.navbar-custom {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e6edf5;
+  padding: 0.9rem 0;
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--navy-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-highlight {
+  color: var(--orange-accent);
+}
+
+.nav-custom-link {
+  color: var(--navy-dark);
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 50px;
+  transition: all 0.2s ease;
+}
+
+.nav-custom-link:hover,
+.nav-custom-link.active {
+  background-color: var(--sky-bg);
+  color: var(--orange-accent);
+  font-weight: 600;
+}
+
+.hero-band {
+  background: linear-gradient(180deg, var(--sky-bg) 0%, #f5f9fd 100%);
+  padding: 3rem 1rem 4.5rem;
+  text-align: center;
+}
+
+.hero-band h1 {
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  color: var(--navy-dark);
+  margin-bottom: 0.5rem;
+}
+
+.hero-band p {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.login-card-wrapper {
+  margin-top: -2.8rem;
+  margin-bottom: 4rem;
+  flex: 1;
+}
+
+.login-card {
+  background: #ffffff;
+  border: 1px solid #e3ecf5;
+  border-radius: 18px;
+  box-shadow: 0 14px 35px rgba(15, 41, 74, 0.08);
+  padding: 2.25rem;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.form-label-custom {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy-dark);
+  margin-bottom: 0.35rem;
+}
+
+.form-control-custom {
+  border: 1.5px solid #cfdceb;
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  font-size: 0.98rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control-custom:focus {
+  border-color: var(--navy-dark);
+  box-shadow: 0 0 0 3px rgba(15, 41, 74, 0.12);
+  outline: none;
+}
+
+.btn-orange {
+  background-color: var(--orange-accent);
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.78rem 1.5rem;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 1rem;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-orange:hover:not(:disabled) {
+  background-color: var(--orange-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-orange:disabled {
+  opacity: 0.7;
+}
+
+.footer-navy {
+  background-color: var(--navy-dark);
+  color: #dbe7f5;
+  padding: 2.5rem 1rem;
+  margin-top: auto;
+}
+
+.footer-navy h6 {
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.footer-navy a {
+  color: #b7cde6;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.footer-navy a:hover {
+  color: var(--orange-accent);
+}
+
+.btn-login-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--green-soft-bg);
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-primary);
+  border-radius: 50px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-login-icon:hover {
+  background-color: var(--green-primary);
+  color: #ffffff;
+}
+
+.btn-login-icon svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.btn-pill-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--green-soft-bg);
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-primary);
+  border-radius: 50px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-pill-header:hover {
+  background-color: var(--green-primary);
+  color: #ffffff;
+}
+
+.btn-pill-header svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
 }

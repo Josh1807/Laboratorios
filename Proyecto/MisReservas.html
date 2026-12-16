@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Reservas - Plataforma de Reserva de Consolas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+
+<body>
+  <!-- Cabecera con logo, volver al inicio, usuario, cerrar sesión y carrito -->
+  <header class="navbar-green">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="Index.html" class="brand-logo-wrap">
+        <img src="Logo.jpg" alt="Logo Plataforma de Reserva de Consolas" class="brand-logo-img">
+        <span>Reserva<span class="brand-accent">Consolas</span></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="Index.html" class="btn-pill-header">← Inicio</a>
+
+        <a id="btnSesionHeader" href="Login.html" class="btn-pill-header" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
+
+        <button id="btnCerrarSesionHeader" type="button" class="btn-pill-header d-none" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span>Cerrar sesión</span>
+        </button>
+
+        <button id="btnCarritoHeader" type="button" class="btn-pill-header d-none position-relative" title="Mi carrito" aria-label="Mi carrito">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="contadorCarritoHeader" class="badge rounded-pill" style="background-color: var(--green-primary); color: #fff;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Franja verde superior -->
+  <section class="hero-green">
+    <div class="container">
+      <h1>Mis Reservas</h1>
+      <p>Consulta los detalles de tus reservas activas o elimina las que ya no necesites.</p>
+    </div>
+  </section>
+
+  <!-- Tabla de reservas del usuario logueado -->
+  <main class="container section-consolas">
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm" style="border: 1px solid var(--green-border);">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h2 class="h4 fw-bold mb-1" style="color: var(--green-dark);">Historial de Reservas</h2>
+          <p id="subtituloUsuarioReservas" class="small mb-0" style="color: var(--green-muted);">
+            Verificando sesión de usuario...
+          </p>
+        </div>
+        <a href="Reservas.html" class="btn-green-action" style="width: auto; padding: 0.5rem 1.25rem;">
+          + Nueva Reserva
+        </a>
+      </div>
+
+      <div id="contenedorTablaReservas" class="table-responsive">
+        <div class="text-center py-4">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="mt-2 text-muted small mb-0">Cargando reservas...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer verde bosque -->
+  <footer class="footer-green">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+          <img src="Logo.jpg" alt="Logo" class="brand-logo-img">
+          <div>
+            <h6>Plataforma de Reserva de Consolas</h6>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6>Contacto</h6>
+          <p class="small mb-1" style="color: #b7e4cd;">Soporte y reservas:</p>
+          <a href="mailto:jofallasr@edu.uc.ac.cr">jofallasr@edu.uc.ac.cr</a>
+          <p class="small mt-3 mb-0" style="color: #8bc9aa;">&copy; 2026 Plataforma de Reserva de Consolas</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+    import { mostrarNombreUsuarioEnBoton, obtenerUsuarioSesion } from "./sesion.js";
+
+    mostrarNombreUsuarioEnBoton("#btnSesionHeader", "#btnCerrarSesionHeader", "#btnCarritoHeader");
+
+    const contenedorTablaReservas = document.getElementById("contenedorTablaReservas");
+    const subtituloUsuarioReservas = document.getElementById("subtituloUsuarioReservas");
+
+    async function verDetalleReserva(reserva, usuarioEmail) {
+      let infoConsola = null;
+      if (reserva.consola) {
+        const { data } = await supabase
+          .from("consolas")
+          .select("*")
+          .ilike("consola", reserva.consola)
+          .limit(1);
+        if (Array.isArray(data) && data.length > 0) {
+          infoConsola = data[0];
+        }
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.style.textAlign = "left";
+
+      const lista = document.createElement("ul");
+      lista.className = "list-unstyled small mb-0";
+
+      const agregarLinea = (etiqueta, valor) => {
+        const li = document.createElement("li");
+        li.className = "mb-2";
+        const strong = document.createElement("strong");
+        strong.textContent = `${etiqueta}: `;
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(String(valor)));
+        lista.appendChild(li);
+      };
+
+      agregarLinea("Consola", reserva.consola || "No especificada");
+      agregarLinea("Cantidad reservada", reserva.stock ?? reserva.cantidad ?? 1);
+      agregarLinea("Lugar de entrega", reserva.lugar_entrega || "No especificado");
+      agregarLinea("Usuario", reserva.username || usuarioEmail);
+      agregarLinea("Correo", reserva.email || usuarioEmail);
+      if (reserva.created_at) {
+        agregarLinea("Fecha de registro", new Date(reserva.created_at).toLocaleString("es-CR"));
+      }
+      if (infoConsola?.fabricante) agregarLinea("Fabricante", infoConsola.fabricante);
+      if (infoConsola?.generacion) agregarLinea("Generación", infoConsola.generacion);
+      if (infoConsola?.soporte_video) agregarLinea("Soporte de Video", infoConsola.soporte_video);
+      if (infoConsola?.descripcion) agregarLinea("Descripción", infoConsola.descripcion);
+
+      wrapper.appendChild(lista);
+
+      await Swal.fire({
+        title: `Detalle de Reserva #${reserva.id}`,
+        html: wrapper,
+        icon: "info",
+        confirmButtonText: "Cerrar",
+        confirmButtonColor: "#198754"
+      });
+    }
+
+    async function eliminarReserva(reserva, usuarioEmail) {
+      const confirmacion = await Swal.fire({
+        title: "¿Eliminar esta reserva?",
+        text: `Se eliminará la reserva de ${reserva.stock ?? reserva.cantidad ?? 1} unidad(es) de ${reserva.consola}.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#dc3545",
+        cancelButtonColor: "#6c757d"
+      });
+
+      if (!confirmacion.isConfirmed) return;
+
+      try {
+        const cantidadDevuelta = Number(reserva.stock ?? reserva.cantidad ?? 0);
+
+        const { error: errorDelete } = await supabase
+          .from("reservas")
+          .delete()
+          .eq("id", reserva.id)
+          .eq("email", usuarioEmail);
+
+        if (errorDelete) {
+          console.error("Error al eliminar reserva:", errorDelete);
+          await Swal.fire({
+            title: "Error al eliminar",
+            text: errorDelete.message,
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
+          });
+          return;
+        }
+
+        // Devolver unidades al stock de la consola si corresponde
+        if (reserva.consola && cantidadDevuelta > 0) {
+          const { data: consolasData } = await supabase
+            .from("consolas")
+            .select("id, stock")
+            .ilike("consola", reserva.consola)
+            .limit(1);
+
+          if (Array.isArray(consolasData) && consolasData.length > 0) {
+            const c = consolasData[0];
+            await supabase
+              .from("consolas")
+              .update({ stock: Number(c.stock ?? 0) + cantidadDevuelta })
+              .eq("id", c.id);
+          }
+        }
+
+        await Swal.fire({
+          title: "Reserva eliminada",
+          text: "La reserva fue eliminada correctamente.",
+          icon: "success",
+          confirmButtonColor: "#198754"
+        });
+
+        await cargarReservasUsuario();
+      } catch (err) {
+        console.error("Error inesperado al eliminar reserva:", err);
+        await Swal.fire({
+          title: "Error inesperado",
+          text: "Ocurrió un error al comunicarse con Supabase.",
+          icon: "error",
+          confirmButtonColor: "#0f3d2e"
+        });
+      }
+    }
+
+    function renderizarTablaReservas(reservas, usuarioEmail) {
+      contenedorTablaReservas.innerHTML = "";
+
+      if (!reservas || reservas.length === 0) {
+        const alerta = document.createElement("div");
+        alerta.className = "alert alert-success text-center mb-0";
+        alerta.textContent = "Aún no tienes reservas registradas con tu cuenta.";
+        contenedorTablaReservas.appendChild(alerta);
+        return;
+      }
+
+      const tabla = document.createElement("table");
+      tabla.className = "table table-hover align-middle mb-0";
+
+      const thead = document.createElement("thead");
+      thead.className = "table-light";
+      const trHead = document.createElement("tr");
+      ["Consola", "Cantidad", "Lugar de Entrega", "Acciones"].forEach((texto) => {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      tabla.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      const frag = document.createDocumentFragment();
+
+      reservas.forEach((reserva) => {
+        const tr = document.createElement("tr");
+
+        const tdConsola = document.createElement("td");
+        tdConsola.className = "fw-semibold";
+        tdConsola.style.color = "var(--green-dark)";
+        tdConsola.textContent = reserva.consola || "Consola";
+
+        const tdCantidad = document.createElement("td");
+        tdCantidad.textContent = String(reserva.stock ?? reserva.cantidad ?? 1);
+
+        const tdLugar = document.createElement("td");
+        tdLugar.textContent = reserva.lugar_entrega || "—";
+
+        const tdAcciones = document.createElement("td");
+        tdAcciones.className = "d-flex flex-wrap gap-2";
+
+        const btnDetalle = document.createElement("button");
+        btnDetalle.type = "button";
+        btnDetalle.className = "btn btn-sm btn-outline-success";
+        btnDetalle.textContent = "Ver detalles";
+        btnDetalle.addEventListener("click", () => verDetalleReserva(reserva, usuarioEmail));
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.type = "button";
+        btnEliminar.className = "btn btn-sm btn-outline-danger";
+        btnEliminar.textContent = "Eliminar";
+        btnEliminar.addEventListener("click", () => eliminarReserva(reserva, usuarioEmail));
+
+        tdAcciones.appendChild(btnDetalle);
+        tdAcciones.appendChild(btnEliminar);
+
+        tr.appendChild(tdConsola);
+        tr.appendChild(tdCantidad);
+        tr.appendChild(tdLugar);
+        tr.appendChild(tdAcciones);
+
+        frag.appendChild(tr);
+      });
+
+      tbody.appendChild(frag);
+      tabla.appendChild(tbody);
+      contenedorTablaReservas.appendChild(tabla);
+    }
+
+    async function cargarReservasUsuario() {
+      const usuario = obtenerUsuarioSesion();
+
+      if (!usuario || !usuario.email) {
+        subtituloUsuarioReservas.textContent = "Debes iniciar sesión para ver tus reservas.";
+        contenedorTablaReservas.innerHTML = "";
+
+        const caja = document.createElement("div");
+        caja.className = "text-center py-4";
+
+        const texto = document.createElement("p");
+        texto.className = "text-muted mb-3";
+        texto.textContent = "Inicia sesión con tu correo y contraseña para consultar o administrar tus reservas.";
+
+        const linkLogin = document.createElement("a");
+        linkLogin.href = "Login.html";
+        linkLogin.className = "btn-green-action";
+        linkLogin.style.width = "auto";
+        linkLogin.style.padding = "0.55rem 1.4rem";
+        linkLogin.textContent = "Ir a Iniciar Sesión";
+
+        caja.appendChild(texto);
+        caja.appendChild(linkLogin);
+        contenedorTablaReservas.appendChild(caja);
+        return;
+      }
+
+      const emailLimpio = usuario.email.trim().toLowerCase();
+      subtituloUsuarioReservas.textContent = `Reservas asociadas a ${usuario.username || usuario.email} (${emailLimpio})`;
+
+      try {
+        const { data, error } = await supabase
+          .from("reservas")
+          .select("*")
+          .ilike("email", emailLimpio)
+          .order("id", { ascending: false });
+
+        if (error) {
+          console.error("Error al cargar reservas:", error);
+          contenedorTablaReservas.innerHTML = "";
+          const alertErr = document.createElement("div");
+          alertErr.className = "alert alert-danger mb-0";
+          alertErr.textContent = `No se pudieron cargar las reservas: ${error.message}`;
+          contenedorTablaReservas.appendChild(alertErr);
+          return;
+        }
+
+        renderizarTablaReservas(data || [], emailLimpio);
+      } catch (err) {
+        console.error("Error inesperado al cargar reservas:", err);
+      }
+    }
+
+    cargarReservasUsuario();
+  </script>
+</body>
+
+</html>

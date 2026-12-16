@@ -4,87 +4,350 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plataforma de Reserva de Consolas</title>
-  <link rel="stylesheet" href="./estilos.css">
+  <title>Reservas - Plataforma de Reserva de Consolas</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="./estilos.css">
 </head>
 
 <body>
-  <!-- Encabezado de cuerpo de la pagina -->
-  <header>
-    <h1 id="main-title" class="title">Plataforma de Reserva de Consolas</h1>
-    <!-- Menu -->
-    <nav class="nav-menu">
-      <ul class="nav-list">
-        <li class="menu-item"><a href="Index.html">Inicio</a></li>
-        <li class="menu-item"><a href="Consolas.html">Consolas</a></li>
-        <li class="menu-item"><a href="Disponibilidad.html">Disponibilidad</a></li>
-        <li class="menu-item"><a href="Reservas.html">Reservas</a></li>
-        <li class="menu-item"><a href="Login.html">Login</a></li>
-      </ul>
-    </nav>
+  <!-- Cabecera con logo, usuario, cerrar sesión y carrito -->
+  <header class="navbar-green">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="Index.html" class="brand-logo-wrap">
+        <img src="Logo.jpg" alt="Logo Plataforma de Reserva de Consolas" class="brand-logo-img">
+        <span>Reserva<span class="brand-accent">Consolas</span></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="Index.html" class="btn-pill-header">← Inicio</a>
+
+        <a id="btnSesionHeader" href="Login.html" class="btn-pill-header" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
+
+        <button id="btnCerrarSesionHeader" type="button" class="btn-pill-header d-none" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span>Cerrar sesión</span>
+        </button>
+
+        <button id="btnCarritoHeader" type="button" class="btn-pill-header d-none position-relative" title="Mi carrito" aria-label="Mi carrito">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="contadorCarritoHeader" class="badge rounded-pill" style="background-color: var(--green-primary); color: #fff;">0</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main id="contenido">
-    <section>
-      <form id="formReserva" action="#" method="post">
-        <fieldset>
-          <legend>Registro para Reserva</legend>
+  <!-- Franja verde superior -->
+  <section class="hero-green">
+    <div class="container">
+      <h1>Registro para Reserva</h1>
+      <p>Revisa los detalles de la consola seleccionada y registra tu reserva en tu carrito.</p>
+    </div>
+  </section>
 
-          <div class="form-group">
-            <label for="username">Nombre de Usuario:</label>
-            <input class="form-input" type="text" id="username" name="username" required>
-
-            <label for="email">Correo Electrónico:</label>
-            <input class="form-input" type="email" id="email" name="email" required>
-
-            <label for="lugar_entrega">Lugar de Entrega:</label>
-            <input class="form-input" type="text" id="lugar_entrega" name="lugar_entrega" required>
-
-            <label for="consola">Consola:</label>
-            <input class="form-input" type="text" id="consola" name="consola" required>
-
-            <label for="disponibilidad">Stock:</label>
-            <input class="form-input" type="number" id="disponibilidad" name="disponibilidad" min="1" required>
-
-            <button type="submit" id="btnGuardarReserva" class="submit-button">Registrar Reserva</button>
+  <!-- Detalle de consola + formulario de reserva -->
+  <main class="container section-consolas">
+    <div class="row g-4 align-items-start">
+      <!-- Columna izquierda: consola y sus detalles -->
+      <div class="col-lg-5">
+        <div id="panelDetalleConsola" class="bg-white p-4 rounded-4 shadow-sm" style="border: 1px solid var(--green-border);">
+          <div class="text-center py-4">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="mt-2 text-muted small mb-0">Cargando detalles de la consola...</p>
           </div>
-        </fieldset>
-      </form>
-    </section>
+        </div>
+      </div>
+
+      <!-- Columna derecha: formulario de reserva -->
+      <div class="col-lg-7">
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm" style="border: 1px solid var(--green-border);">
+          <h2 class="h4 fw-bold mb-1" style="color: var(--green-dark);">Datos de la Reserva</h2>
+          <p class="small mb-4" style="color: var(--green-muted);">Al registrar la reserva se enviará a tu carrito y se descontará el stock</p>
+
+          <form id="formReserva" action="#" method="post">
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold" style="color: var(--green-dark);">Nombre de Usuario:</label>
+              <input class="form-control" type="text" id="username" name="username" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold" style="color: var(--green-dark);">Correo Electrónico:</label>
+              <input class="form-control" type="email" id="email" name="email" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+            </div>
+
+            <div class="mb-3">
+              <label for="lugar_entrega" class="form-label fw-semibold" style="color: var(--green-dark);">Lugar de Entrega:</label>
+              <input class="form-control" type="text" id="lugar_entrega" name="lugar_entrega" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+            </div>
+
+            <div class="mb-3">
+              <label for="consola" class="form-label fw-semibold" style="color: var(--green-dark);">Consola:</label>
+              <input class="form-control" type="text" id="consola" name="consola" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+            </div>
+
+            <div class="mb-4">
+              <label for="disponibilidad" class="form-label fw-semibold" style="color: var(--green-dark);">Cantidad a reservar:</label>
+              <input class="form-control" type="number" id="disponibilidad" name="disponibilidad" min="1" value="1" required style="border-color: var(--green-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+              <div id="textoStockDisponible" class="form-text fw-semibold mt-1" style="color: var(--green-primary);">
+                Consultando unidades disponibles...
+              </div>
+            </div>
+
+            <button type="submit" id="btnGuardarReserva" class="btn-green-action w-100">Registrar Reserva</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Plataforma de Reserva de Consolas</p>
-    <p>Contacto: <a href="mailto:jofallasr@edu.uc.ac.cr">Admin</a></p>
+  <!-- Footer verde bosque -->
+  <footer class="footer-green">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+          <img src="Logo.jpg" alt="Logo" class="brand-logo-img">
+          <div>
+            <h6>Plataforma de Reserva de Consolas</h6>
+          
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6>Contacto</h6>
+          <p class="small mb-1" style="color: #b7e4cd;">Soporte y reservas:</p>
+          <a href="mailto:jofallasr@edu.uc.ac.cr">jofallasr@edu.uc.ac.cr</a>
+          <p class="small mt-3 mb-0" style="color: #8bc9aa;">&copy; 2026 Plataforma de Reserva de Consolas</p>
+        </div>
+      </div>
+    </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
     import { supabase } from "./supabase.js";
+    import {
+      mostrarNombreUsuarioEnBoton,
+      obtenerUsuarioSesion,
+      agregarAlCarritoUsuario
+    } from "./sesion.js";
 
+    mostrarNombreUsuarioEnBoton("#btnSesionHeader", "#btnCerrarSesionHeader", "#btnCarritoHeader");
+
+    const panelDetalleConsola = document.getElementById("panelDetalleConsola");
     const formReserva = document.getElementById("formReserva");
     const txtUsername = document.getElementById("username");
     const txtEmail = document.getElementById("email");
     const txtLugarEntrega = document.getElementById("lugar_entrega");
     const txtConsola = document.getElementById("consola");
     const txtStock = document.getElementById("disponibilidad");
+    const textoStockDisponible = document.getElementById("textoStockDisponible");
     const btnGuardarReserva = document.getElementById("btnGuardarReserva");
+
+    let consolaActual = null;
+
+    const IMAGENES_REFERENCIA = {
+      "playstation 4": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-slim-image-block-01-en-24jul20?$1600px--t$",
+      "playstation 5": "https://m.media-amazon.com/images/I/616X8zng9wS._AC_SY300_SX300_QL70_FMwebp_.jpg",
+      "nintendo switch": "https://m.media-amazon.com/images/I/61zf9ciI0ML._SX522_.jpg",
+      "nintendo switch 2": "https://m.media-amazon.com/images/I/51FxYcpxJBL._SX522_.jpg",
+      "xbox series x": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=600&auto=format&fit=crop",
+      "xbox series s": "https://m.media-amazon.com/images/I/615zNvWew7L._AC_SY679_.jpg"
+    };
+
+    function obtenerImagenConsola(item) {
+      if (item && item.imagen_url && String(item.imagen_url).trim() !== "") {
+        return String(item.imagen_url).trim();
+      }
+      const nombre = String(item?.consola ?? item?.nombre ?? "").toLowerCase().trim();
+      for (const [clave, url] of Object.entries(IMAGENES_REFERENCIA)) {
+        if (nombre.includes(clave)) return url;
+      }
+      return "Logo.jpg";
+    }
+
+    function crearFilaSpec(etiqueta, valor) {
+      const li = document.createElement("li");
+      li.className = "mb-1";
+      const strong = document.createElement("strong");
+      strong.style.color = "var(--green-dark)";
+      strong.textContent = `${etiqueta}: `;
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(String(valor)));
+      return li;
+    }
+
+    function actualizarControlesStock(stockDisponible) {
+      if (stockDisponible === null || stockDisponible === undefined || Number.isNaN(Number(stockDisponible))) {
+        textoStockDisponible.textContent = "No se encontró stock registrado para esta consola.";
+        textoStockDisponible.style.color = "#dc3545";
+        txtStock.removeAttribute("max");
+        btnGuardarReserva.disabled = false;
+        return;
+      }
+
+      const unidades = Number(stockDisponible);
+
+      if (unidades <= 0) {
+        textoStockDisponible.textContent = "Agotado: 0 unidades disponibles.";
+        textoStockDisponible.style.color = "#dc3545";
+        txtStock.value = "0";
+        txtStock.max = "0";
+        txtStock.disabled = true;
+        btnGuardarReserva.disabled = true;
+        btnGuardarReserva.textContent = "Sin stock disponible";
+      } else {
+        textoStockDisponible.textContent = `Unidades disponibles: ${unidades}`;
+        textoStockDisponible.style.color = "var(--green-primary)";
+        txtStock.disabled = false;
+        txtStock.min = "1";
+        txtStock.max = String(unidades);
+        if (!txtStock.value || Number(txtStock.value) < 1 || Number(txtStock.value) > unidades) {
+          txtStock.value = "1";
+        }
+        btnGuardarReserva.disabled = false;
+        btnGuardarReserva.textContent = "Registrar Reserva";
+      }
+    }
+
+    function renderizarDetalleEnReserva(item, nombreFallback) {
+      consolaActual = item || null;
+      const nombreConsola = item?.consola ?? item?.nombre ?? nombreFallback ?? "Consola";
+      const stockValor = item?.stock ?? item?.cantidad ?? null;
+
+      if (nombreConsola && !txtConsola.value) {
+        txtConsola.value = nombreConsola;
+      }
+
+      actualizarControlesStock(stockValor);
+
+      panelDetalleConsola.innerHTML = "";
+
+      const imgBox = document.createElement("div");
+      imgBox.className = "console-img-box rounded-3 mb-3";
+      imgBox.style.height = "210px";
+
+      const img = document.createElement("img");
+      img.src = obtenerImagenConsola(item || { consola: nombreConsola });
+      img.alt = nombreConsola;
+      imgBox.appendChild(img);
+
+      const encabezado = document.createElement("div");
+      encabezado.className = "d-flex justify-content-between align-items-center gap-2 mb-2";
+
+      const titulo = document.createElement("h2");
+      titulo.className = "h5 fw-bold mb-0";
+      titulo.style.color = "var(--green-dark)";
+      titulo.textContent = nombreConsola;
+      encabezado.appendChild(titulo);
+
+      if (stockValor !== null && stockValor !== undefined) {
+        const badge = document.createElement("span");
+        badge.className = Number(stockValor) > 0
+          ? "badge rounded-pill badge-stock-green px-3 py-2"
+          : "badge rounded-pill bg-danger px-3 py-2";
+        badge.textContent = Number(stockValor) > 0
+          ? `Stock: ${stockValor}`
+          : "Agotado";
+        encabezado.appendChild(badge);
+      }
+
+      const descripcion = document.createElement("p");
+      descripcion.className = "small mb-3";
+      descripcion.style.color = "var(--green-muted)";
+      descripcion.textContent = item?.descripcion
+        ? String(item.descripcion)
+        : `Detalles y especificaciones de ${nombreConsola} para tu reserva.`;
+
+      const listaSpecs = document.createElement("ul");
+      listaSpecs.className = "list-unstyled small mb-0";
+      listaSpecs.style.color = "var(--green-muted)";
+
+      if (item?.fabricante) listaSpecs.appendChild(crearFilaSpec("Fabricante", item.fabricante));
+      if (item?.generacion) listaSpecs.appendChild(crearFilaSpec("Generación", item.generacion));
+      if (item?.soporte_video) listaSpecs.appendChild(crearFilaSpec("Soporte de Video", item.soporte_video));
+      if (item?.almacenamiento) listaSpecs.appendChild(crearFilaSpec("Almacenamiento", item.almacenamiento));
+      if (item?.memoria) listaSpecs.appendChild(crearFilaSpec("Memoria", item.memoria));
+      if (item?.estado_oficial) listaSpecs.appendChild(crearFilaSpec("Estado Oficial", item.estado_oficial));
+      if (stockValor !== null && stockValor !== undefined) {
+        listaSpecs.appendChild(crearFilaSpec("Unidades disponibles", stockValor));
+      }
+
+      panelDetalleConsola.appendChild(imgBox);
+      panelDetalleConsola.appendChild(encabezado);
+      panelDetalleConsola.appendChild(descripcion);
+      panelDetalleConsola.appendChild(listaSpecs);
+    }
+
+    async function cargarConsolaParaReserva(nombreForzado = null) {
+      const usuario = obtenerUsuarioSesion();
+      if (usuario) {
+        if (usuario.username && !txtUsername.value) txtUsername.value = usuario.username;
+        if (usuario.email && !txtEmail.value) txtEmail.value = usuario.email;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const consolaParam = nombreForzado || params.get("consola");
+      if (consolaParam) {
+        txtConsola.value = consolaParam;
+      }
+
+      try {
+        let query = supabase.from("consolas").select("*");
+        if (consolaParam) {
+          query = query.ilike("consola", consolaParam).limit(1);
+        } else {
+          query = query.order("id", { ascending: true }).limit(1);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+          console.error("Error al cargar consola en Reservas:", error);
+          renderizarDetalleEnReserva(null, consolaParam || "Consola");
+          return;
+        }
+
+        const registro = Array.isArray(data) && data.length > 0 ? data[0] : null;
+        renderizarDetalleEnReserva(registro, consolaParam || "Consola");
+      } catch (err) {
+        console.error("Error inesperado al cargar consola en Reservas:", err);
+        renderizarDetalleEnReserva(null, consolaParam || "Consola");
+      }
+    }
 
     async function guardarReserva(event) {
       event.preventDefault();
+
+      const sesion = obtenerUsuarioSesion();
+      if (!sesion || !sesion.email) {
+        await Swal.fire({
+          title: "Debes iniciar sesión",
+          text: "Inicia sesión para guardar reservas en tu carrito personal.",
+          icon: "info",
+          confirmButtonColor: "#198754"
+        });
+        window.location.href = `Login.html?consola=${encodeURIComponent((txtConsola.value || "").trim())}`;
+        return;
+      }
 
       const username = (txtUsername.value || "").trim();
       const email = (txtEmail.value || "").trim();
       const lugar_entrega = (txtLugarEntrega.value || "").trim();
       const consola = (txtConsola.value || "").trim();
-      const stock = Number(txtStock.value);
+      const cantidad = Number(txtStock.value);
 
-      if (!username || !email || !lugar_entrega || !consola || !Number.isFinite(stock) || stock < 1) {
+      if (!username || !email || !lugar_entrega || !consola || !Number.isInteger(cantidad) || cantidad < 1) {
         await Swal.fire({
           title: "Datos incompletos",
-          text: "Completa todos los campos y asegúrate de ingresar un stock válido (mínimo 1).",
-          icon: "warning"
+          text: "Completa todos los campos y asegúrate de ingresar una cantidad entera válida (mínimo 1).",
+          icon: "warning",
+          confirmButtonColor: "#198754"
         });
         return;
       }
@@ -92,49 +355,107 @@
       btnGuardarReserva.disabled = true;
 
       try {
-        const { error } = await supabase
-          .from("reservas")
-          .insert([
-            {
-              username,
-              email,
-              lugar_entrega,
-              consola,
-              stock
-            }
-          ]);
+        // 1. Verificar stock real en Supabase
+        const { data: consolaBD, error: errorConsulta } = await supabase
+          .from("consolas")
+          .select("id, consola, stock")
+          .ilike("consola", consola)
+          .limit(1);
 
-        if (error) {
-          console.error("Error al guardar en reservas:", error);
+        if (errorConsulta || !consolaBD || consolaBD.length === 0) {
           await Swal.fire({
-            title: "Error al registrar reserva",
-            text: error.message,
-            icon: "error"
+            title: "Consola no encontrada",
+            text: "No se pudo verificar el stock de esa consola en Supabase.",
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
+          });
+          return;
+        }
+
+        const registroConsola = consolaBD[0];
+        const stockActual = Number(registroConsola.stock ?? 0);
+
+        if (stockActual < cantidad) {
+          await Swal.fire({
+            title: "Stock insuficiente",
+            text: `Solo quedan ${stockActual} unidad(es) disponibles de ${registroConsola.consola}.`,
+            icon: "warning",
+            confirmButtonColor: "#198754"
+          });
+          await cargarConsolaParaReserva(registroConsola.consola);
+          return;
+        }
+
+        const nuevoStock = stockActual - cantidad;
+
+        // 2. Descontar stock en la tabla consolas
+        const { error: errorUpdate } = await supabase
+          .from("consolas")
+          .update({ stock: nuevoStock })
+          .eq("id", registroConsola.id);
+
+        if (errorUpdate) {
+          console.error("Error al actualizar stock:", errorUpdate);
+          await Swal.fire({
+            title: "Error al descontar stock",
+            text: errorUpdate.message,
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
+          });
+          return;
+        }
+
+        // 3. Guardar la reserva dentro del carrito privado del usuario activo
+        const resCarrito = await agregarAlCarritoUsuario({
+          consola_id: registroConsola.id,
+          consola: registroConsola.consola,
+          cantidad,
+          lugar_entrega
+        });
+
+        if (!resCarrito.ok) {
+          await Swal.fire({
+            title: "Error al enviar al carrito",
+            text: resCarrito.error || "No se pudo guardar en el carrito.",
+            icon: "error",
+            confirmButtonColor: "#0f3d2e"
           });
           return;
         }
 
         await Swal.fire({
-          title: "Reserva registrada",
-          text: "La reserva se guardó correctamente en la tabla reservas.",
-          icon: "success"
+          title: "Reserva agregada al carrito",
+          text: `Se agregaron ${cantidad} unidad(es) de ${registroConsola.consola} a tu carrito. Quedan ${nuevoStock} disponibles.`,
+          icon: "success",
+          confirmButtonColor: "#198754"
         });
 
-        formReserva.reset();
-        txtUsername.focus();
+        txtLugarEntrega.value = "";
+        await cargarConsolaParaReserva(registroConsola.consola);
+        txtLugarEntrega.focus();
       } catch (err) {
         console.error("Error inesperado:", err);
         await Swal.fire({
           title: "Error inesperado",
           text: "Ocurrió un error al comunicarse con Supabase.",
-          icon: "error"
+          icon: "error",
+          confirmButtonColor: "#0f3d2e"
         });
       } finally {
-        btnGuardarReserva.disabled = false;
+        if (consolaActual && Number(consolaActual.stock ?? 0) > 0) {
+          btnGuardarReserva.disabled = false;
+        }
       }
     }
 
+    txtConsola.addEventListener("change", async () => {
+      const nombre = (txtConsola.value || "").trim();
+      if (!nombre) return;
+      await cargarConsolaParaReserva(nombre);
+    });
+
     formReserva.addEventListener("submit", guardarReserva);
+    cargarConsolaParaReserva();
   </script>
 </body>
 
